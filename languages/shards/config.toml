@@ -1,0 +1,4 @@
+name = "Shards"
+grammar = "shards"
+path_suffixes = ["shs"]
+line_comments = [";"]

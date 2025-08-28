@@ -1,0 +1,9 @@
+id = "shards"
+name = "Shards"
+description = "Shards language support"
+version = "0.1.0"
+schema_version = 1
+
+[grammars.shards]
+repository = "file:///Users/sugar/devel/tree-sitter-shards"
+commit = "1ec2d0916ddde25bc04cf0bbd1179716cf58ee07"

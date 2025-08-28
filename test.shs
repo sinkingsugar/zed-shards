@@ -1,0 +1,281 @@
+; Comprehensive Shards test file showing all language features
+; This file demonstrates the complete syntax of the Shards data flow programming language
+
+; ============================================================================
+; BASIC DATA FLOW - The core of Shards
+; ============================================================================
+
+; Simple pipe operations
+5 | Add(3) | Mul(2.0) = result
+"hello" | String.Join([" " "world"]) = greeting
+
+; Variable assignments (different types)
+"Hello" = message          ; immutable assignment
+0 >= counter              ; mutable assignment
+counter | Add(1) > counter ; update assignment
+6 >> numbers              ; append to sequence
+
+; ============================================================================
+; WIRE DECLARATIONS - Main program units
+; ============================================================================
+
+@wire(hello-world {
+    "Hello, Shards!" | Log("Greeting")
+    @f3(1.0 2.0 3.0) = vec3-variable | Log("Vector3")
+    [1 2 3 4] = seq-variable
+    {a: 1 b: 2} = table-ref
+})
+
+@wire(data-processing {
+    ; Complex data flow example
+    input-data
+    | Transform
+    | Filter(IsMore(threshold))
+    | Map({Mul(2)})
+    | Reduce(Add 0)
+    > processed-result
+})
+
+; ============================================================================
+; TEMPLATE DECLARATIONS - Reusable code blocks
+; ============================================================================
+
+@template(process-data [input output] {
+    input | Transform | Calculate > output
+})
+
+@template(http-request [url headers] {
+    Http.Get(
+        URL: url
+        Headers: headers
+        Timeout: 30
+    )
+})
+
+; ============================================================================
+; DATA TYPES - All supported literal types
+; ============================================================================
+
+; Strings
+"simple string" = str1
+"string with \"escaped quotes\"" = str2
+
+; Numbers
+42 = integer-num
+3.14159 = float-num
+0xFF = hex-num
+0x1A3F = another-hex
+
+; Booleans and null
+true = bool-true
+false = bool-false
+none = null-value
+null = also-null
+
+; Vectors (float and integer)
+@f2(1.0 2.0) = vec2f
+@f3(1.0 2.0 3.0) = vec3f
+@f4(1.0 2.0 3.0 4.0) = vec4f
+@i2(1 2) = vec2i
+@i3(1 2 3) = vec3i
+@i4(1 2 3 4) = vec4i
+
+; Sequences
+[1 2 3 4 5] = numbers
+["hello" "world" "shards"] = strings
+[@f3(1 0 0) @f3(0 1 0) @f3(0 0 1)] = matrix
+
+; Tables
+{name: "Alice" age: 30 city: "NY"} = person-data
+{
+    position: @f3(1.0 2.0 3.0)
+    rotation: @f4(0.0 0.0 0.0 1.0)
+    scale: @f3(1.0 1.0 1.0)
+} = transform
+
+; ============================================================================
+; FUNCTION CALLS WITH NAMED PARAMETERS
+; ============================================================================
+
+; HTTP request with named parameters
+Http.Get(
+    URL: "https://api.example.com"
+    Headers: {
+        "Content-Type": "application/json"
+        "Authorization": token
+    }
+    Timeout: 30
+)
+
+; UI operations
+UI.Area(
+    Size: @f2(800 600)
+    Position: @f2(100 100)
+    Background: @f4(0.2 0.2 0.2 1.0)
+)
+
+; ============================================================================
+; CONTROL FLOW
+; ============================================================================
+
+; Conditional execution
+10 | If(IsMore(5)
+    {"Greater than 5" | Log("Result")}
+    {"Less or equal to 5" | Log("Result")}
+)
+
+; When statement
+temperature | When(IsMore(100) {
+    "Water is boiling!" | Log("Warning")
+})
+
+; Repeat loop
+Repeat({
+    "Repeated action" | Log("Loop")
+    counter | Add(1) > counter
+} Times: 5)
+
+; ForEach iteration
+[1 2 3 4 5] | ForEach({
+    Mul(2) | Log("Doubled")
+})
+
+; Match statement
+user-input | Match([
+    "start" {"Starting process..." | Log("Action")}
+    "stop" {"Stopping process..." | Log("Action")}
+    "help" {"Available commands: start, stop, help" | Log("Help")}
+    none {"Unknown command" | Log("Error")}
+])
+
+; ============================================================================
+; TYPE DEFINITIONS
+; ============================================================================
+
+@type({
+    name: Type::String
+    age: Type::Int
+    scores: Type::Sequence
+    metadata: Type::Table
+    active: Type::Bool
+}) = person-type
+
+; Using the type
+{name: "Bob" age: 25 scores: [85 92 78] active: true}
+| Expect(person-type)
+= validated-person
+
+; ============================================================================
+; ERROR HANDLING
+; ============================================================================
+
+Maybe({
+    risky-operation | Process | Validate
+    "Success!" | Log("Result")
+} {
+    "Error occurred during processing" | Log("Error")
+})
+
+; ============================================================================
+; SEQUENCE AND TABLE OPERATIONS
+; ============================================================================
+
+; Sequence operations
+[1 2 3 4 5] >= numbers
+numbers | Take(2) | Log("Third element")        ; Outputs: 3
+numbers | Take([0 2 4]) | Log("Selected")       ; Outputs: [1 3 5]
+numbers | Slice(1 3) | Log("Slice")             ; Outputs: [2 3]
+numbers | RTake(0) | Log("Last element")        ; Outputs: 5
+
+; Table operations
+{name: "Alice" age: 30 city: "NY"} >= person-data
+person-data:name | Log("Name")                   ; Access by key
+"Bob" | Update(person-data "name")               ; Update value
+31 | Update(person-data "age")
+Erase("city" person-data)                        ; Remove key
+
+; ============================================================================
+; MATHEMATICAL OPERATIONS
+; ============================================================================
+
+; Basic math
+a | Add(b) | Mul(c) | Div(d) = result
+
+; Vector math
+@f3(1.0 0.0 0.0) | Math.Normalize = unit-vector
+@f3(1.0 2.0 3.0) | Math.Length = magnitude
+
+; Trigonometry
+angle | Math.Sin = sine-value
+angle | Math.Cos = cosine-value
+
+; ============================================================================
+; STRING OPERATIONS
+; ============================================================================
+
+; String joining and formatting
+["Hello" "World"] | String.Join = joined-string
+["Score: " 42 " points"] | String.Format = formatted-string
+
+; ============================================================================
+; CONCURRENCY AND SCHEDULING
+; ============================================================================
+
+@wire(background-task {
+    Pause(5.0)
+    "Background task completed" | Log("Background")
+})
+
+@wire(main-loop {
+    "Main loop iteration" | Log("Main")
+    Detach(background-task)  ; Run in background
+} Looped: true)
+
+; Mesh and scheduling setup
+@mesh(root)
+@schedule(root main-loop)
+@run(root FPS: 30)
+
+; ============================================================================
+; ADVANCED FEATURES
+; ============================================================================
+
+; Once block for initialization
+Once({
+    0 >= global-counter
+    "System initialized" | Log("Init")
+})
+
+; Global variables
+0 | Set(shared-counter Global: true)
+"initial" | Set(shared-value Global: true)
+
+; Complex data flow with grouping
+orbit-angle | Add((time | Mul(0.5))) > orbit-angle
+
+; Nested operations with proper precedence
+base | Math.Pow((exponent | Mul(scale))) = powered-result
+
+; ============================================================================
+; REAL-WORLD EXAMPLE - HTTP API with data processing
+; ============================================================================
+
+@wire(api-data-processor {
+    ; Fetch data from API
+    Http.Get(
+        URL: "https://api.example.com/data"
+        Headers: {"Authorization": auth-token}
+    )
+    | FromJson
+    | Take("results")
+    | ForEach({
+        ; Process each item
+        Take("value")
+        | Mul(conversion-factor)
+        | Math.Round
+        >> processed-results
+    })
+
+    ; Log final results
+    processed-results | String.Format(["Processed " Count " items"]) | Log("Complete")
+})
